@@ -1,0 +1,402 @@
+import bpy
+import math
+
+
+# ============================================================
+# RESET SCENE
+# ============================================================
+
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+
+
+# ============================================================
+# HELPERS
+# ============================================================
+
+def add_box(name, location, scale):
+    bpy.ops.mesh.primitive_cube_add(
+        location=location
+    )
+
+    obj = bpy.context.object
+    obj.name = name
+    obj.scale = scale
+
+    bpy.ops.object.transform_apply(
+        location=False,
+        rotation=False,
+        scale=True
+    )
+
+    return obj
+
+
+def add_cylinder(
+    name,
+    location,
+    radius,
+    depth,
+    rotation=(0, 0, 0)
+):
+    bpy.ops.mesh.primitive_cylinder_add(
+        vertices=64,
+        radius=radius,
+        depth=depth,
+        location=location,
+        rotation=rotation
+    )
+
+    obj = bpy.context.object
+    obj.name = name
+
+    return obj
+
+
+def add_sphere(
+    name,
+    location,
+    radius
+):
+    bpy.ops.mesh.primitive_uv_sphere_add(
+        segments=48,
+        ring_count=24,
+        location=location,
+        radius=radius
+    )
+
+    obj = bpy.context.object
+    obj.name = name
+
+    return obj
+
+
+# ============================================================
+# MAIN ENGINE BLOCK
+# ============================================================
+
+engine_block = add_box(
+    "Engine_Block",
+    (0, 0, 0),
+    (2.4, 1.7, 1.4)
+)
+
+
+# ============================================================
+# CRANKCASE LOWER SECTION
+# ============================================================
+
+crankcase = add_box(
+    "Crankcase",
+    (0, 0, -1.5),
+    (2.0, 1.4, 0.55)
+)
+
+
+# ============================================================
+# CYLINDERS
+# ============================================================
+
+cylinder_positions = [
+    (-1.4, -1.9, 0.6),
+    (1.4, -1.9, 0.6),
+    (-1.4, 1.9, 0.6),
+    (1.4, 1.9, 0.6)
+]
+
+
+for i, pos in enumerate(
+    cylinder_positions,
+    start=1
+):
+
+    cyl = add_cylinder(
+        f"Cylinder_{i}",
+        pos,
+        radius=0.7,
+        depth=1.4,
+        rotation=(
+            math.radians(90),
+            0,
+            0
+        )
+    )
+
+
+# ============================================================
+# CYLINDER HEADS
+# ============================================================
+
+head_positions = [
+    (-1.4, -2.65, 0.6),
+    (1.4, -2.65, 0.6),
+    (-1.4, 2.65, 0.6),
+    (1.4, 2.65, 0.6)
+]
+
+
+for i, pos in enumerate(
+    head_positions,
+    start=1
+):
+
+    head = add_box(
+        f"Cylinder_Head_{i}",
+        pos,
+        (0.8, 0.45, 0.75)
+    )
+
+
+# ============================================================
+# FRONT PROPELLER SHAFT
+# ============================================================
+
+shaft = add_cylinder(
+    "Propeller_Shaft",
+    (3.25, 0, 0),
+    radius=0.35,
+    depth=1.7,
+    rotation=(
+        0,
+        math.radians(90),
+        0
+    )
+)
+
+
+# ============================================================
+# PROPELLER HUB
+# ============================================================
+
+hub = add_cylinder(
+    "Propeller_Hub",
+    (4.1, 0, 0),
+    radius=0.75,
+    depth=0.7,
+    rotation=(
+        0,
+        math.radians(90),
+        0
+    )
+)
+
+
+# ============================================================
+# PROPELLER BLADES
+# ============================================================
+
+blade1 = add_box(
+    "Propeller_Blade_1",
+    (4.45, 0, 1.9),
+    (0.18, 0.45, 1.8)
+)
+
+blade2 = add_box(
+    "Propeller_Blade_2",
+    (4.45, 0, -1.9),
+    (0.18, 0.45, 1.8)
+)
+
+blade1.rotation_euler[0] = math.radians(10)
+blade2.rotation_euler[0] = math.radians(-10)
+
+
+# ============================================================
+# INTAKE MANIFOLD
+# ============================================================
+
+intake = add_box(
+    "Intake_Manifold",
+    (-0.2, 0, 1.8),
+    (1.4, 0.45, 0.35)
+)
+
+
+# ============================================================
+# AIR INTAKE
+# ============================================================
+
+air_intake = add_cylinder(
+    "Air_Intake",
+    (-2.6, 0, 1.8),
+    radius=0.45,
+    depth=1.6,
+    rotation=(
+        0,
+        math.radians(90),
+        0
+    )
+)
+
+
+# ============================================================
+# EXHAUST PIPES
+# ============================================================
+
+exhaust_positions = [
+    (-1.4, -2.7, -0.3),
+    (1.4, -2.7, -0.3),
+    (-1.4, 2.7, -0.3),
+    (1.4, 2.7, -0.3)
+]
+
+
+for i, pos in enumerate(
+    exhaust_positions,
+    start=1
+):
+
+    add_cylinder(
+        f"Exhaust_{i}",
+        pos,
+        radius=0.18,
+        depth=1.6,
+        rotation=(
+            math.radians(90),
+            0,
+            0
+        )
+    )
+
+
+# ============================================================
+# OIL SUMP
+# ============================================================
+
+oil_sump = add_box(
+    "Oil_Sump",
+    (0, 0, -2.35),
+    (1.5, 1.0, 0.4)
+)
+
+
+# ============================================================
+# STARTER MOTOR
+# ============================================================
+
+starter = add_cylinder(
+    "Starter_Motor",
+    (-1.2, -1.0, -1.4),
+    radius=0.35,
+    depth=1.4,
+    rotation=(
+        0,
+        math.radians(90),
+        0
+    )
+)
+
+
+# ============================================================
+# ALTERNATOR
+# ============================================================
+
+alternator = add_cylinder(
+    "Alternator",
+    (-1.2, 1.0, -1.4),
+    radius=0.4,
+    depth=1.2,
+    rotation=(
+        0,
+        math.radians(90),
+        0
+    )
+)
+
+
+# ============================================================
+# SENSOR MARKERS
+# ============================================================
+
+sensor_locations = {
+    "EGT_Sensor": (1.4, -2.9, 0.9),
+    "CHT_Sensor": (-1.4, -2.9, 0.9),
+    "Vibration_Sensor": (0, 1.6, 0),
+    "Oil_Pressure_Sensor": (0.8, 0, -1.7),
+    "Oil_Temperature_Sensor": (-0.8, 0, -1.7),
+    "RPM_Sensor": (2.5, 0, 0),
+    "Injection_Timing_Sensor": (0, -1.5, 1.0)
+}
+
+
+for name, pos in sensor_locations.items():
+
+    add_sphere(
+        name,
+        pos,
+        0.18
+    )
+
+
+# ============================================================
+# GROUND PLANE
+# ============================================================
+
+bpy.ops.mesh.primitive_plane_add(
+    size=20,
+    location=(0, 0, -2.8)
+)
+
+plane = bpy.context.object
+plane.name = "Ground"
+
+
+# ============================================================
+# CAMERA
+# ============================================================
+
+bpy.ops.object.camera_add(
+    location=(10, -12, 8),
+    rotation=(
+        math.radians(67),
+        0,
+        math.radians(38)
+    )
+)
+
+camera = bpy.context.object
+bpy.context.scene.camera = camera
+
+
+# ============================================================
+# LIGHTING
+# ============================================================
+
+bpy.ops.object.light_add(
+    type='AREA',
+    location=(4, -5, 8)
+)
+
+key_light = bpy.context.object
+key_light.data.energy = 1200
+key_light.data.shape = 'DISK'
+key_light.data.size = 5
+
+
+bpy.ops.object.light_add(
+    type='AREA',
+    location=(-4, 4, 5)
+)
+
+fill_light = bpy.context.object
+fill_light.data.energy = 700
+fill_light.data.size = 4
+
+
+# ============================================================
+# WORLD
+# ============================================================
+
+bpy.context.scene.render.engine = 'BLENDER_EEVEE_NEXT'
+
+bpy.context.scene.render.resolution_x = 1920
+bpy.context.scene.render.resolution_y = 1080
+bpy.context.scene.render.resolution_percentage = 100
+
+
+# ============================================================
+# SAVE
+# ============================================================
+
+print("Aero piston engine model generated successfully.")
+print("Save the Blender file using File > Save As.")
